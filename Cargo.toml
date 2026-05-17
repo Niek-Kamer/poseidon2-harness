@@ -1,0 +1,63 @@
+[package]
+name = "poseidon2-harness"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Dual-tree differential + microbench harness for Plonky3 Poseidon2 over Goldilocks on aarch64 NEON."
+
+[[bin]]
+name = "cycle_bench"
+path = "src/bin/cycle_bench.rs"
+
+[features]
+default = ["pmu"]
+pmu = ["dep:perf-event"]
+
+[dependencies]
+# Two Plonky3 trees pinned by git rev. Swap either rev to A/B different commits.
+# Defaults: baseline = just before PR #1619; h1 = just after PR #1623 merged.
+p3-goldilocks-baseline = { package = "p3-goldilocks", git = "https://github.com/Plonky3/Plonky3", rev = "b638013721b7c9c07b171cb79a47366c928fb550" }
+p3-goldilocks-h1       = { package = "p3-goldilocks", git = "https://github.com/Plonky3/Plonky3", rev = "af65376f7e86a683746dd9306377ab347d4c335d" }
+
+p3-field-baseline = { package = "p3-field", git = "https://github.com/Plonky3/Plonky3", rev = "b638013721b7c9c07b171cb79a47366c928fb550" }
+p3-field-h1       = { package = "p3-field", git = "https://github.com/Plonky3/Plonky3", rev = "af65376f7e86a683746dd9306377ab347d4c335d" }
+
+p3-symmetric-baseline = { package = "p3-symmetric", git = "https://github.com/Plonky3/Plonky3", rev = "b638013721b7c9c07b171cb79a47366c928fb550" }
+p3-symmetric-h1       = { package = "p3-symmetric", git = "https://github.com/Plonky3/Plonky3", rev = "af65376f7e86a683746dd9306377ab347d4c335d" }
+
+p3-poseidon2-baseline = { package = "p3-poseidon2", git = "https://github.com/Plonky3/Plonky3", rev = "b638013721b7c9c07b171cb79a47366c928fb550" }
+p3-poseidon2-h1       = { package = "p3-poseidon2", git = "https://github.com/Plonky3/Plonky3", rev = "af65376f7e86a683746dd9306377ab347d4c335d" }
+
+perf-event = { version = "0.4", default-features = false, optional = true }
+rand = "0.10"
+
+[dev-dependencies]
+criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
+
+[lints.rust]
+rust_2018_idioms = { level = "deny", priority = -1 }
+unused_must_use = "deny"
+rust_2024_incompatible_pat = "warn"
+
+[lints.rustdoc]
+all = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+
+semicolon_if_nothing_returned = "warn"
+match_bool = "warn"
+needless_pass_by_value = "warn"
+
+redundant_pub_crate = "allow"
+too_long_first_doc_paragraph = "allow"
+unused_peekable = "allow"
+tuple_array_conversions = "allow"
+transmute_undefined_repr = "allow"
+cognitive_complexity = "allow"
+
+[[bench]]
+name = "poseidon2_layers"
+harness = false

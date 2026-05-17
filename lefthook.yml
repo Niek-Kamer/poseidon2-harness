@@ -1,0 +1,14 @@
+pre-commit:
+  parallel: true
+  commands:
+    fmt:
+      run: cargo +nightly fmt --all -- --check
+    clippy:
+      run: cargo clippy --all-targets -- -D warnings
+    sort:
+      run: cargo sort --grouped --check
+
+pre-push:
+  commands:
+    test:
+      run: cargo test
